@@ -1,0 +1,143 @@
+% !TeX root = ../main.tex
+\chapter{誤差と安定性の基礎}
+\label{chap:foundations}
+\chapterabstract{ノルムと条件数を定義し、線形方程式の入力の変動が
+解に与える影響を評価する。定義から補題、定理、系へと進む記述の基本形を示す。}
+
+\section{ノルムと条件数}
+\label{sec:norms}
+
+線形方程式
+\begin{equation}
+  A\vect{x}=\vect{b},\qquad
+  A\in\R^{n\times n},\quad \vect{b}\in\R^n
+  \label{eq:linear-system}
+\end{equation}
+を考える。ここでは $A$ は正則とする。入力の小さな変化が解に
+どれほど影響するかを測るため、まず大きさの尺度を定める。
+
+\begin{definition}[ノルムと誘導行列ノルム]
+\label{def:norm}
+写像 $\norm{\cdot}:\R^n\to[0,\infty)$ が、正値性、斉次性、三角不等式を
+満たすとき、これをノルムという。このノルムから誘導される行列ノルムを
+\begin{equation}
+  \norm{A}:=\sup_{\vect{x}\ne\vect{0}}
+  \frac{\norm{A\vect{x}}}{\norm{\vect{x}}}
+  \label{eq:induced-norm}
+\end{equation}
+と定義する。
+\end{definition}
+
+\begin{proposition}[劣乗法性]
+\label{prop:submultiplicative}
+誘導行列ノルムに対して $\norm{AB}\le\norm{A}\norm{B}$ が成り立つ。
+\end{proposition}
+\begin{proof}
+任意の $\vect{x}$ について
+$\norm{AB\vect{x}}\le\norm{A}\norm{B\vect{x}}
+\le\norm{A}\norm{B}\norm{\vect{x}}$ である。
+$\vect{x}\ne\vect{0}$ に関する上限を取ればよい。
+\end{proof}
+
+\begin{definition}[条件数]
+\label{def:condition-number}
+正則行列 $A$ の条件数を
+\begin{equation}
+  \cond(A):=\norm{A}\norm{A^{-1}}
+  \label{eq:condition-number}
+\end{equation}
+と定める。2ノルムを用いる場合には $\cond_2(A)$ と書く。
+\end{definition}
+
+\begin{example}[小さな対角成分]
+\label{ex:diagonal}
+$A=\diag(1,\delta)$、$0<\delta\le1$ とすると、
+$\cond_2(A)=\delta^{-1}$ となる。$\delta$ が小さいほど、右辺の
+第2成分の絶対誤差が解において大きく増幅される。
+\end{example}
+
+\section{摂動評価}
+\label{sec:perturbation}
+
+逆行列の存在と大きさを同時に評価する道具として、次の級数を用いる。
+有限精度計算の詳しい議論は\citet{higham2002}を参照されたい。
+
+\begin{lemma}[Neumann級数]
+\label{lem:neumann-series}
+$\norm{F}<1$ ならば $\sum_{j=0}^{\infty}(-F)^j$ は収束し、
+その和は $(I+F)^{-1}$ に等しい。
+\end{lemma}
+\begin{proof}
+\cref{prop:submultiplicative}より、各項のノルムは
+$\norm{F}^j$ で抑えられるので級数は絶対収束する。
+部分和 $S_m=\sum_{j=0}^{m}(-F)^j$ に対して
+$(I+F)S_m=S_m(I+F)=I-(-F)^{m+1}$ である。
+$m\to\infty$ とすれば、和は $I+F$ の逆行列となる。
+\end{proof}
+
+\begin{theorem}[逆行列の摂動評価]
+\label{thm:neumann}
+$A$ を正則行列とする。$\eta:=\norm{A^{-1}E}<1$ ならば $A+E$ は正則であり、
+\begin{equation}
+  \norm{(A+E)^{-1}}
+  \le \frac{\norm{A^{-1}}}{1-\eta}
+  \label{eq:inverse-bound}
+\end{equation}
+が成り立つ。
+\end{theorem}
+\begin{proof}
+$A+E=A(I+A^{-1}E)$ と分解し、\cref{lem:neumann-series}を適用する。
+したがって
+\begin{align*}
+  \norm{(A+E)^{-1}}
+  &\le \norm{(I+A^{-1}E)^{-1}}\norm{A^{-1}} \\
+  &\le \sum_{j=0}^{\infty}\eta^j\norm{A^{-1}}
+   =\frac{\norm{A^{-1}}}{1-\eta}.
+\end{align*}
+\end{proof}
+
+\begin{corollary}[解の相対誤差]
+\label{cor:relative-error}
+$\vect{b}\ne\vect{0}$、$A\vect{x}=\vect{b}$ とし、
+$(A+E)(\vect{x}+\Delta\vect{x})=\vect{b}+\Delta\vect{b}$ とする。
+\[
+  \varepsilon_A:=\frac{\norm{E}}{\norm{A}},\qquad
+  \varepsilon_b:=\frac{\norm{\Delta\vect{b}}}{\norm{\vect{b}}}
+\]
+とおく。$\cond(A)\varepsilon_A<1$ ならば
+\begin{equation}
+  \frac{\norm{\Delta\vect{x}}}{\norm{\vect{x}}}
+  \le \frac{\cond(A)}{1-\cond(A)\varepsilon_A}
+      (\varepsilon_A+\varepsilon_b)
+  \label{eq:relative-error}
+\end{equation}
+が成り立つ。
+\end{corollary}
+\begin{proof}
+$(A+E)\Delta\vect{x}=\Delta\vect{b}-E\vect{x}$ に
+\cref{eq:inverse-bound}を用いる。
+さらに $\norm{\vect{b}}\le\norm{A}\norm{\vect{x}}$ と
+$\eta\le\cond(A)\varepsilon_A$ を代入すればよい。
+\end{proof}
+
+\begin{remark}[条件の悪さと計算法の安定性]
+\label{rem:conditioning}
+条件数は問題そのものの性質を表す。一方、後方安定性は、計算された解が
+わずかに摂動された入力に対する厳密解として解釈できるかという計算法の性質である。
+両者を組み合わせることで、前方誤差を評価できる。
+\end{remark}
+
+\section{演習}
+\begin{exercise}
+\label{ex:condition-lower-bound}
+誘導行列ノルムに対して $\cond(A)\ge1$ を示せ。
+\end{exercise}
+\begin{exercise}
+\cref{ex:diagonal}において $\vect{b}=(1,0)^{\trans}$、
+$\Delta\vect{b}=(0,\varepsilon)^{\trans}$、$E=0$ とする。
+解の相対誤差を求め、\cref{cor:relative-error}の評価と比較せよ。
+\end{exercise}
+\begin{solution}
+\cref{ex:condition-lower-bound}について、
+$1=\norm{I}=\norm{AA^{-1}}\le\norm{A}\norm{A^{-1}}$ である。
+\end{solution}

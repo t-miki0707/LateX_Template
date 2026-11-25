@@ -1,0 +1,163 @@
+% !TeX root = ../main.tex
+\chapter{反復法と収束の理論}
+\label{chap:iterations}
+\chapterabstract{縮小写像の原理から反復法の収束を導き、Newton法の
+局所2次収束を証明する。実装手順と数値実験を、理論の仮定と結び付けて記述する。}
+
+\section{不動点反復}
+非線形方程式を $x=g(x)$ に変形して解く方法を考える。
+収束を保証するには、反復点が定義域にとどまり、点の距離が縮むことが重要になる。
+
+\begin{theorem}[縮小写像の原理]
+\label{thm:contraction}
+$D\subset\R^n$ を空でない閉集合とする。写像 $g:D\to D$ が、ある
+$q\in(0,1)$ に対して
+\begin{equation}
+  \norm{g(\vect{x})-g(\vect{y})}
+  \le q\norm{\vect{x}-\vect{y}}\qquad(\vect{x},\vect{y}\in D)
+  \label{eq:contraction}
+\end{equation}
+を満たすならば、$D$ 内にただ一つの不動点 $\vect{x}^{*}$ が存在する。
+任意の $\vect{x}_0\in D$ から始めた反復
+$\vect{x}_{k+1}=g(\vect{x}_k)$ は、その不動点に収束する。
+\end{theorem}
+\begin{proof}
+帰納的に $\norm{\vect{x}_{k+1}-\vect{x}_k}
+\le q^k\norm{\vect{x}_1-\vect{x}_0}$ である。$m>k$ に対して
+\[
+  \norm{\vect{x}_m-\vect{x}_k}
+  \le\sum_{j=k}^{m-1}q^j\norm{\vect{x}_1-\vect{x}_0}
+  \le\frac{q^k}{1-q}\norm{\vect{x}_1-\vect{x}_0}.
+\]
+よって反復列はCauchy列であり、閉集合 $D$ 内の点 $\vect{x}^{*}$ に収束する。
+$g$ の連続性から $g(\vect{x}^{*})=\vect{x}^{*}$ である。
+二つの不動点に\cref{eq:contraction}を適用すれば一意性も従う。
+\end{proof}
+
+\begin{corollary}[事後誤差評価]
+\label{cor:posteriori}
+\cref{thm:contraction}の仮定の下で、$k\ge1$ に対して
+\begin{equation}
+  \norm{\vect{x}_k-\vect{x}^{*}}
+  \le\frac{q}{1-q}\norm{\vect{x}_k-\vect{x}_{k-1}}
+  \label{eq:posteriori}
+\end{equation}
+が成り立つ。
+\end{corollary}
+\begin{proof}
+連続する反復点の差を $j=k$ から無限に足し合わせ、
+幾何級数を評価すればよい。
+\end{proof}
+
+\section{Newton法}
+\label{sec:newton}
+$f(x)=0$ を解くNewton法は、接線による局所近似から
+\begin{equation}
+  x_{k+1}=x_k-\frac{f(x_k)}{f'(x_k)}
+  \label{eq:newton}
+\end{equation}
+と定まる。単根の近くでは、次の意味で誤差が2次で減少する。
+
+\begin{theorem}[局所2次収束]
+\label{thm:newton}
+$f\in C^2(I)$ とし、区間 $I$ の内点 $x^{*}$ で $f(x^{*})=0$ とする。
+$I$ 上で $\abs{f'(x)}\ge m>0$、$\abs{f''(x)}\le M$ と仮定する。
+$K=M/(2m)$ とおき、$[x^{*}-r,x^{*}+r]\subset I$、$Kr\le1/2$ を満たす
+$r>0$ を選ぶ。このとき $\abs{x_0-x^{*}}\le r$ ならばNewton反復は
+定義でき、$x^{*}$ に収束し、
+\begin{equation}
+  \abs{x_{k+1}-x^{*}}\le K\abs{x_k-x^{*}}^2
+  \label{eq:quadratic}
+\end{equation}
+を満たす。
+\end{theorem}
+\begin{proof}
+Taylorの定理より、$x_k$ と $x^{*}$ の間の点 $\xi_k$ を用いて
+\[
+  0=f(x^{*})=f(x_k)+f'(x_k)(x^{*}-x_k)
+    +\tfrac12 f''(\xi_k)(x^{*}-x_k)^2
+\]
+と書ける。\cref{eq:newton}を代入すると\cref{eq:quadratic}を得る。
+誤差が $r$ 以下ならば次の誤差はその半分以下となるので、
+反復点は区間内にとどまる。帰納法により全反復が定義でき、収束する。
+\end{proof}
+
+\subsection{停止条件を含む計算手順}
+\cref{alg:newton}では残差に基づいて終了を判定する。
+残差から解の誤差を評価するには、導関数の下界などが別途必要となる。
+標準的な手法の概説には\citet{burden2016}がある。
+
+\begin{algorithm}[tbp]
+\caption{Newton法（残差判定と異常終了）}
+\label{alg:newton}
+\begin{algorithmic}[1]
+\Require $f,f'$、初期値 $x_0$、$\tau>0$、$\delta>0$、最大反復数 $N$
+\Ensure 近似解 $x$ と終了状態
+\State $x\gets x_0$
+\For{$k=0,1,\ldots,N$}
+  \State $r\gets f(x)$
+  \If{$x$ または $r$ が非有限値}
+    \State \Return $(x,\text{非有限値})$
+  \EndIf
+  \If{$\abs{r}\le\tau$}
+    \State \Return $(x,\text{残差条件を達成})$
+  \EndIf
+  \If{$k=N$}
+    \State \Return $(x,\text{反復数の上限})$
+  \EndIf
+  \State $d\gets f'(x)$
+  \If{$d$ が非有限値、または $\abs{d}\le\delta$}
+    \State \Return $(x,\text{導関数の異常})$
+  \EndIf
+  \State $x\gets x-r/d$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{収束表と誤差曲線}
+$f(x)=x^2-2$、$x_0=1$ に対する実数演算の反復を
+\cref{tab:newton}に示す。数値は高精度演算から丸めたものであり、
+最終桁は倍精度の実行結果と一致しないことがある。
+
+\begin{table}[tbp]
+\centering
+\caption{$\sqrt{2}$ に対するNewton反復}
+\label{tab:newton}
+\begin{tabular}{@{}r S[table-format=1.12] S[table-format=1.3e-2]@{}}
+\toprule
+$k$ & {$x_k$} & {$\abs{x_k-\sqrt{2}}$} \\
+\midrule
+0 & 1.000000000000 & 4.142e-1 \\
+1 & 1.500000000000 & 8.579e-2 \\
+2 & 1.416666666667 & 2.453e-3 \\
+3 & 1.414215686275 & 2.124e-6 \\
+4 & 1.414213562375 & 1.595e-12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\input{figures/convergence}
+\caption{線形収束と2次収束の模式比較。初期誤差は $e_0=0.5$。}
+\label{fig:convergence}
+\end{figure}
+
+\cref{fig:convergence}は $e_{k+1}=e_k/2$ と $e_{k+1}=e_k^2$ を
+比較した模式図である。縦軸を対数にすると、線形収束は直線状になり、
+2次収束の誤差はさらに速く減少する。
+
+\begin{keypoint}[理論と実験を結び付ける]
+収束次数を議論するときは、初期値、ノルム、停止条件、演算精度を明記する。
+誤差が丸め誤差の水準に達した後は、漸近的な収束次数を表から読み取れない。
+\end{keypoint}
+
+\section{演習}
+\begin{exercise}
+$g(x)=\cos x$ が区間 $[0,1]$ をそれ自身に写すことを示し、
+\cref{thm:contraction}により不動点の存在と一意性を証明せよ。
+\end{exercise}
+\begin{exercise}
+$f(x)=x^2-2$ について、\cref{thm:newton}の定数 $m,M,r$ を
+具体的に選び、2次収束の十分条件を確認せよ。
+\end{exercise}

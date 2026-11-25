@@ -1,0 +1,45 @@
+% !TeX program = lualatex
+% !TeX encoding = UTF-8
+% 最小の執筆開始用ファイル。latexmk -lualatex -outdir=out starter.tex で処理。
+\documentclass[b5paper,11pt,twoside,openany]{ltjsbook}
+\usepackage{numericalbook}
+\input{bookinfo}
+
+\begin{document}
+\frontmatter
+\makebookcover
+\tableofcontents
+
+\mainmatter
+\chapter{章のタイトル}
+\chapterabstract{この章の目的と、読者が身につける内容を記す。}
+\section{節のタイトル}
+ここから本文を記す。関連する文献は\citep{higham2002}を参照する。
+
+\begin{definition}[定義の名前]\label{def:first}
+定義を記す。
+\end{definition}
+
+\begin{theorem}[定理の名前]\label{thm:first}
+仮定と結論を記す。
+\end{theorem}
+\begin{proof}
+証明を記す。
+\end{proof}
+
+\begin{equation}\label{eq:first}
+  A\vect{x}=\vect{b}
+\end{equation}
+\cref{thm:first}と\cref{eq:first}を参照する。
+
+\begin{exercise}
+演習問題を記す。
+\end{exercise}
+
+\backmatter
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{参考文献}
+\bibliographystyle{jnumtheory-sorted}
+\bibliography{references}
+\end{document}

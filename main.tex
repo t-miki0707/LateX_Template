@@ -1,0 +1,31 @@
+% !TeX program = lualatex
+% !TeX encoding = UTF-8
+% 組版見本。執筆を始める場合は starter.tex を使ってもかまいません。
+\documentclass[b5paper,11pt,twoside,openany]{ltjsbook}
+\usepackage{numericalbook}
+% 見本の収束図に使用。図を削除する場合は次の2行も削除できます。
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{bookinfo}
+
+\begin{document}
+\frontmatter
+\makebookcover
+\input{frontmatter/preface}
+\tableofcontents
+\input{frontmatter/notation}
+
+\mainmatter
+\include{chapters/01-foundations}
+\include{chapters/02-iterations}
+
+\appendix
+\include{appendices/writing-guide}
+
+\backmatter
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{参考文献}
+\bibliographystyle{jnumtheory-sorted}
+\bibliography{references}
+\end{document}

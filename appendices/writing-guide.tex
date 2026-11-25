@@ -1,0 +1,74 @@
+% !TeX root = ../main.tex
+\chapter{執筆と組版の手引き}
+\label{app:guide}
+
+\section{定理・証明・参照}
+定理の本文は立体とし、日本語と数式を自然に混在させる。
+見出しには任意の名称を添えられる。
+
+\begin{lstlisting}[language=TeX]
+\begin{theorem}[Convergence]\label{thm:my-result}
+  ...
+\end{theorem}
+\begin{proof}
+  ...
+\end{proof}
+\cref{thm:my-result}
+\end{lstlisting}
+
+使用できる環境は \texttt{definition}, \texttt{theorem},
+\texttt{lemma}, \texttt{proposition}, \texttt{corollary},
+\texttt{example}, \texttt{remark}, \texttt{exercise} である。
+証明には \texttt{proof}、解答には \texttt{solution} を使う。
+\verb|\cref| は環境に合わせて「定理」「補題」などを自動で補う。
+文中参照は \verb|\cref| に統一するとよい。
+
+\section{数式の基本形}
+長い導出には \texttt{align}、単独の番号付き数式には
+\texttt{equation} を使う。数式を手動で中央揃えする必要はない。
+\begin{equation}
+  \int_0^1 f(x)\dd x
+  =\sum_{j=0}^{n}w_j f(x_j)+\bigO(h^p)
+  \label{eq:quadrature-sample}
+\end{equation}
+ここで $h>0$ は分割幅、$p>0$ は収束次数を表す。
+\cref{eq:quadrature-sample}は記号の組版例であり、
+具体的な公式では節点・重み・滑らかさの仮定を明記する。
+
+\verb|\vect{x}| は $\vect{x}$、\verb|\norm{A}_2| は $\norm{A}_2$、
+\verb|A^{\trans}| は $A^{\trans}$ を出力する。
+括弧を自動調整する場合は\verb|\norm*{...}| と書く。
+コマンドの一覧は同梱の手順書にまとめてある。
+
+\section{図・表・文献}
+図はPDFまたはPNGを \verb|\includegraphics| で挿入できる。
+付属の収束図はPGFPlotsで描画しているため、外部画像や外部計算処理を必要としない。
+図の線種とマーカーを変えると、白黒印刷でも系列を識別しやすい。
+
+表には \texttt{booktabs}、数値の桁揃えには \texttt{siunitx} の
+\texttt{S} 列を使う。図表の \verb|\label| は \verb|\caption| の直後に置く。
+図表は本文から必ず参照し、適切な配置位置の判断をLaTeXに任せる。
+
+文献情報は \texttt{references.bib} に記載する。
+\verb|\citep| は著者名・年度を括弧内に、
+\verb|\citet| は著者名を文の一部として示す。
+一覧は欧文の著者名順、次に日本語の50音順に整列して番号を付ける。
+著者名の後は全角コロン、項目間は全角カンマとし、出版年を末尾に置く。
+日本語文献には \texttt{language} と \texttt{yomi} を登録する。
+未引用文献を一覧へ載せるには \verb|\nocite| を使う。
+
+\section{版面と編集箇所}
+書名・著者・版・日付は \texttt{bookinfo.tex}、基調色は
+\texttt{numericalbook.sty} 内の \texttt{BookPrimary} で設定する。
+
+既定の版面はJIS B5、両面印刷向けの内外余白、章の任意ページ開始である。
+A4に変更するには、文書クラスの \texttt{b5paper} を \texttt{a4paper} に変え、
+スタイル読み込み直後に \verb|\BookLayoutAfour| を追記する。
+章を右ページから始めるには \texttt{openany} を \texttt{openright} に変更する。
+
+\begin{keypoint}[長い原稿を扱うとき]
+章を \verb|\include| で分割し、ラベルには
+\texttt{thm:}, \texttt{eq:}, \texttt{fig:}, \texttt{tab:} などの接頭辞を付ける。
+執筆中の章だけを処理したい場合は、プリアンブルで
+\verb|\includeonly{chapters/01-foundations}| を指定できる。
+\end{keypoint}

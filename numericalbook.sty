@@ -1,0 +1,261 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{numericalbook}[2026/11/25 Japanese numerical analysis book]
+
+% --- LuaLaTeX専用。OS固有フォント・外部コマンドを使用しません。 ---
+\RequirePackage{iftex}
+\ifLuaTeX\else
+  \PackageError{numericalbook}{LuaLaTeX is required}
+    {Compile with latexmk -lualatex main.tex.}
+  \expandafter\endinput
+\fi
+\RequirePackage[haranoaji,deluxe]{luatexja-preset}
+\RequirePackage{lmodern}
+% 本文の既定書体：和文は明朝体、欧文はローマン体。
+\renewcommand{\kanjifamilydefault}{\mcdefault}
+\renewcommand{\familydefault}{\rmdefault}
+\RequirePackage{amsmath,amssymb,mathtools,amsthm}
+\RequirePackage{bm}
+
+% --- 色と版面：JIS B5 / A4。本文は黒、装飾に指定色を使用。 ---
+\RequirePackage{xcolor}
+\definecolor{BookPrimary}{RGB}{20,0,121} % #140079
+\colorlet{BookTint}{BookPrimary!4!white}
+\colorlet{BookRule}{BookPrimary!22!white}
+\definecolor{BookGray}{RGB}{92,96,105}
+\RequirePackage{geometry}
+\newcommand{\BookLayoutBfive}{%
+  \geometry{papersize={182mm,257mm},inner=25mm,outer=20mm,
+    top=22mm,bottom=24mm,headheight=30pt,headsep=7mm,footskip=11mm}}
+\newcommand{\BookLayoutAfour}{%
+  \geometry{a4paper,inner=29mm,outer=25mm,
+    top=25mm,bottom=27mm,headheight=30pt,headsep=8mm,footskip=12mm}}
+\BookLayoutBfive
+\setlength{\emergencystretch}{2em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\allowdisplaybreaks[2]
+\numberwithin{equation}{chapter}
+
+% --- 通しページ番号：表紙を0、次ページを1とし、本文でリセットしない。 ---
+\renewcommand{\frontmatter}{%
+  \clearpage
+  \@mainmatterfalse
+  \pagenumbering{arabic}}
+\renewcommand{\mainmatter}{%
+  \clearpage
+  \@mainmattertrue}
+
+% --- 見出し・柱・ページ番号 ---
+\RequirePackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\gtfamily\sffamily\mdseries\color{BookPrimary}}
+  {\large\@chapapp\thechapter\@chappos}{0.6em}
+  {\Huge}[\vspace{0.7em}{\color{BookRule}\titlerule[0.7pt]}]
+\titlespacing{\chapter}{0pt}{0pt}{2.2\baselineskip}
+\titleformat{\section}
+  {\normalfont\Large\gtfamily\sffamily\mdseries\color{BookPrimary}}
+  {\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\gtfamily\sffamily\mdseries\color{BookPrimary}}
+  {\thesubsection}{0.8em}{}
+\titlespacing{\section}{0pt}{1.7\baselineskip}{0.6\baselineskip}
+\titlespacing{\subsection}{0pt}{1.2\baselineskip}{0.4\baselineskip}
+\RequirePackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE]{\small\color{BookGray}\nouppercase{\leftmark}}
+\fancyhead[RO]{\small\color{BookGray}\nouppercase{\rightmark}}
+\fancyfoot[LE,RO]{\small\sffamily\bfseries\color{BookPrimary}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{%
+  \color{BookRule}\leaders\hrule height\headrulewidth\hfill}}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\newcommand{\BookPlainStyle}{%
+  \fancyhf{}
+  \fancyfoot[LE,RO]{\small\sffamily\bfseries\color{BookPrimary}\thepage}
+  \renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{plain}{\BookPlainStyle}
+% ltjsbookは章の先頭にplainhead/plainfootを使うため、こちらも統一。
+\fancypagestyle{plainhead}{\BookPlainStyle}
+\fancypagestyle{plainfoot}{\BookPlainStyle}
+
+% --- 図・表・箇条書き・コード ---
+\RequirePackage{graphicx,booktabs,array,tabularx}
+\RequirePackage{caption}
+\captionsetup{font=small,labelfont={bf,color=BookPrimary},labelsep=quad}
+% 図・表番号：通常の太さのゴシック体。未使用の設定の警告は出さない。
+\DeclareCaptionFont{gothicnormal}{\gtfamily\sffamily\mdseries}
+\captionsetup*[figure]{labelfont={gothicnormal,color=BookPrimary}}
+\captionsetup*[table]{labelfont={gothicnormal,color=BookPrimary}}
+\RequirePackage{enumitem}
+\setlist{topsep=0.5\baselineskip,itemsep=0.2\baselineskip,parsep=0pt}
+\RequirePackage{siunitx}
+\sisetup{group-digits=integer,group-separator={,},group-minimum-digits=4}
+\RequirePackage{listings}
+\lstdefinestyle{bookcode}{%
+  basicstyle=\ttfamily\small,keywordstyle=\color{BookPrimary}\bfseries,
+  commentstyle=\color{BookGray},stringstyle=\color{BookPrimary},
+  backgroundcolor=\color{BookTint},frame=single,rulecolor=\color{BookRule},
+  breaklines=true,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,numbers=left,numberstyle=\tiny\color{BookGray},
+  numbersep=10pt,xleftmargin=16pt,framexleftmargin=12pt,
+  aboveskip=\baselineskip,belowskip=\baselineskip}
+\lstset{style=bookcode}
+\renewcommand{\lstlistingname}{コード}
+
+% --- アルゴリズム（章ごとの番号） ---
+\RequirePackage[chapter]{algorithm}
+\RequirePackage{algpseudocode}
+\floatname{algorithm}{アルゴリズム}
+\algrenewcommand{\algorithmicrequire}{\textbf{入力:}}
+\algrenewcommand{\algorithmicensure}{\textbf{出力:}}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\(\triangleright\) #1}
+
+% --- 定理環境。異なる環境で番号を共有し、参照名を維持。 ---
+\newtheoremstyle{booktheorem}
+  {0.6\baselineskip}{0.6\baselineskip}
+  {\normalfont}{0pt}{\sffamily\bfseries\color{BookPrimary}}
+  {\quad}{0pt}{\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+\theoremstyle{booktheorem}
+\newtheorem{theorem}{定理}[chapter]
+% 2026年以降のLaTeXは別名カウンターを標準で扱います。
+% それ以前の環境ではaliascntで同じ動作を実現します。
+\IfFormatAtLeastTF{2026-06-01}{%
+  \newcommand{\BookSharedTheorem}[2]{\newtheorem{#1}[theorem]{#2}}%
+}{%
+  \RequirePackage{aliascnt}
+  \newcommand{\BookSharedTheorem}[2]{%
+    \newaliascnt{#1}{theorem}%
+    \newtheorem{#1}[#1]{#2}%
+    \aliascntresetthe{#1}}}
+\BookSharedTheorem{lemma}{補題}
+\BookSharedTheorem{proposition}{命題}
+\BookSharedTheorem{corollary}{系}
+\BookSharedTheorem{definition}{定義}
+\BookSharedTheorem{example}{例}
+\BookSharedTheorem{remark}{注意}
+\newtheorem{exercise}{演習}[chapter]
+\renewcommand{\proofname}{証明}
+\newenvironment{solution}{\begin{proof}[解答例]}{\end{proof}}
+
+\RequirePackage[most]{tcolorbox}
+\tcbset{bookstatement/.style={%
+  enhanced,breakable,sharp corners,boxrule=0pt,
+  frame hidden,borderline west={1.3pt}{0pt}{BookPrimary},
+  colback=BookTint,left=3mm,right=3mm,top=0.8mm,bottom=0.8mm,
+  before skip=0.8\baselineskip,after skip=0.8\baselineskip}}
+\tcolorboxenvironment{theorem}{bookstatement}
+\tcolorboxenvironment{lemma}{bookstatement}
+\tcolorboxenvironment{proposition}{bookstatement}
+\tcolorboxenvironment{corollary}{bookstatement}
+\tcolorboxenvironment{definition}{bookstatement}
+% 短い定理がページ末で数行だけ分断されることを防ぐ。
+\RequirePackage{needspace,etoolbox}
+\BeforeBeginEnvironment{theorem}{\Needspace{8\baselineskip}}
+\BeforeBeginEnvironment{lemma}{\Needspace{8\baselineskip}}
+\BeforeBeginEnvironment{proposition}{\Needspace{5\baselineskip}}
+\BeforeBeginEnvironment{corollary}{\Needspace{8\baselineskip}}
+\BeforeBeginEnvironment{definition}{\Needspace{7\baselineskip}}
+\newtcolorbox{keypoint}[1][要点]{%
+  bookstatement,title={#1},fonttitle=\sffamily\bfseries,
+  coltitle=BookPrimary,colbacktitle=BookTint,
+  attach title to upper={\par\smallskip},top=2mm,bottom=2mm}
+
+% --- 数値解析用の記号。\norm*{...} は括弧を自動調整。 ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\vect}[1]{\bm{#1}}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\inner}{\langle}{\rangle}
+\DeclareMathOperator{\cond}{cond}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\spec}{\sigma}
+\newcommand{\trans}{\mathsf{T}}
+\newcommand{\epsmach}{\varepsilon_{\mathrm{mach}}}
+\newcommand{\bigO}{\mathcal{O}}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}
+\newcommand{\chapterabstract}[1]{%
+  \begin{keypoint}[この章で学ぶこと]#1\end{keypoint}}
+
+% --- 文献・ハイパーリンク・日本語の相互参照 ---
+\RequirePackage[numbers,sort&compress]{natbib}
+% 本文は著者名・年度、参考文献一覧は通し番号 [1]、[2]…。
+\setcitestyle{authoryear,round,aysep={，}}
+\renewcommand{\NAT@biblabel}[1]{[#1]}
+\let\NAT@bibsetup\NAT@bibsetnum
+\renewcommand{\bibname}{参考文献}
+\RequirePackage[unicode]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=BookPrimary,citecolor=BookPrimary,
+  urlcolor=BookPrimary,bookmarksnumbered=true,pdfdisplaydoctitle=true}
+\RequirePackage{bookmark}
+\RequirePackage[noabbrev,nameinlink]{cleveref}
+\crefname{chapter}{章}{章}
+\crefname{section}{節}{節}
+\crefname{subsection}{項}{項}
+\crefname{equation}{式}{式}
+\crefname{figure}{図}{図}
+\crefname{table}{表}{表}
+\crefname{algorithm}{アルゴリズム}{アルゴリズム}
+\crefname{listing}{コード}{コード}
+\crefname{theorem}{定理}{定理}
+\crefname{lemma}{補題}{補題}
+\crefname{proposition}{命題}{命題}
+\crefname{corollary}{系}{系}
+\crefname{definition}{定義}{定義}
+\crefname{example}{例}{例}
+\crefname{remark}{注意}{注意}
+\crefname{exercise}{演習}{演習}
+\AtBeginDocument{%
+  \renewcommand{\crefpairconjunction}{および}%
+  \renewcommand{\crefmiddleconjunction}{、}%
+  \renewcommand{\creflastconjunction}{および}%
+  \renewcommand{\crefpairgroupconjunction}{および}%
+  \renewcommand{\crefmiddlegroupconjunction}{、}%
+  \renewcommand{\creflastgroupconjunction}{および}}
+\crefrangeformat{equation}{式~#3(#1)#4--#5(#2)#6}
+\pdfstringdefDisableCommands{\def\quad{ }\def\LaTeX{LaTeX}}
+
+% --- 表紙：ベクトル図形のみ。画像ファイル不要。 ---
+\RequirePackage{tikz}
+\newcommand{\makebookcover}{%
+  \begin{titlepage}
+  \setcounter{page}{0}% titlepage環境の開始処理の後で指定する。
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[BookPrimary] (current page.north west)
+      rectangle ([xshift=9mm]current page.south west);
+    \fill[BookTint] ([xshift=-39mm]current page.north east)
+      rectangle (current page.south east);
+    \draw[BookRule,line width=0.5pt]
+      ([xshift=-33mm,yshift=-32mm]current page.north east) --
+      ([xshift=-33mm,yshift=30mm]current page.south east);
+  \end{tikzpicture}
+  \vspace*{14mm}
+  {\small\sffamily\bfseries\color{BookPrimary}NUMERICAL ANALYSIS\par}
+  \vspace{18mm}
+  {\fontsize{29}{42}\selectfont\sffamily\bfseries\color{BookPrimary}
+    \BookTitle\par}
+  \vspace{5mm}
+  {\Large\sffamily\color{BookPrimary}\BookSubtitle\par}
+  \vspace{7mm}
+  {\normalsize\color{BookGray}\BookEnglishTitle\par}
+  \vspace{12mm}
+  {\color{BookPrimary}\rule{24mm}{1.5pt}\par}
+  \vfill
+  {\Large\BookAuthor\par}
+  \vspace{2mm}
+  {\small\color{BookGray}\BookAffiliation\par}
+  \vspace{12mm}
+  {\small\BookEdition\par\BookDate\par}
+  \vspace{8mm}
+  \end{titlepage}}
+\endinput

@@ -1,0 +1,23 @@
+% main.tex のプリアンブルで PGFPlots を読み込みます。
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=0.94\textwidth,height=60mm,
+  xmin=0,xmax=5,ymin=1e-10,ymax=1,
+  xlabel={反復回数 $k$},ylabel={誤差 $e_k$},
+  xtick={0,1,2,3,4,5},
+  ytick={1,1e-2,1e-4,1e-6,1e-8,1e-10},
+  tick label style={font=\small},label style={font=\small},
+  axis line style={BookGray},tick style={BookGray},
+  grid=major,grid style={BookRule,dotted},
+  legend style={at={(0.04,0.05)},anchor=south west,
+    draw=none,fill=white,font=\footnotesize},
+  clip=true]
+\addplot[color=BookGray,mark=square*,thick,dashed]
+  coordinates {(0,0.5) (1,0.25) (2,0.125) (3,0.0625) (4,0.03125) (5,0.015625)};
+\addlegendentry{線形収束：$e_{k+1}=e_k/2$}
+\addplot[color=BookPrimary,mark=*,thick]
+  coordinates {(0,0.5) (1,0.25) (2,0.0625) (3,0.00390625)
+  (4,0.0000152587890625) (5,0.0000000002328306436538696)};
+\addlegendentry{2次収束：$e_{k+1}=e_k^2$}
+\end{semilogyaxis}
+\end{tikzpicture}
