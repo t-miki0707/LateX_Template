@@ -7,6 +7,27 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \input{bookinfo}
+% 図表タイトル
+\captionsetup*[figure]{textfont=gothicnormal}
+\captionsetup*[table]{textfont=gothicnormal}
+\DeclareCaptionFont{gothicnormal}{\gtfamily\sffamily\mdseries}
+\captionsetup*[figure]{
+  labelfont={gothicnormal,color=BookPrimary}
+}
+\captionsetup*[table]{
+  labelfont={gothicnormal,color=BookPrimary}
+}
+% 表内の文字・数値
+\providecommand{\BookTableFont}{%
+  \gtfamily\sffamily\mdseries
+  \sisetup{
+    mode=text,
+    reset-text-family=false,
+    reset-text-series=false
+  }}
+\AtBeginEnvironment{tabular}{\BookTableFont}
+\AtBeginEnvironment{tabular*}{\BookTableFont}
+\AtBeginEnvironment{tabularx}{\BookTableFont}
 
 \begin{document}
 \frontmatter
